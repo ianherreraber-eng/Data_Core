@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Diagnostics; // Necesario para Stopwatch[cite: 2]
 using DataCore.Models;
 using DataCore.Algorithms;
+using DataCore.DataStructures;
 
 namespace DataCore
 {
@@ -9,62 +9,36 @@ namespace DataCore
     {
         static void Main(string[] args)
         {
-            int tamaño = 10000;
-            Console.WriteLine($"Generando {tamaño:N0} registros aleatorios...");
-            
-            // Usamos semilla fija (42) para reproducibilidad científica del benchmark[cite: 2]
-            var rng = new Random(42);
-            var arregloOriginal = new RegistroDatos[tamaño];
+            // Instanciar la estructura dinámica[cite: 3]
+            TablaDinamica dataCore = new TablaDinamica();
 
-            try
+            Console.WriteLine("--- INSERTANDO REGISTROS EN LA LISTA ENLAZADA ---");
+            for (int i = 1; i <= 15; i++)
             {
-                for (int i = 0; i < arregloOriginal.Length; i++)
-                {
-                    arregloOriginal[i] = new RegistroDatos(
-                        id: rng.Next(1, 100001),
-                        hash: (long)(rng.NextDouble() * long.MaxValue),
-                        pesoBytes: rng.Next(10, 5001)
-                    );
-                }
-            }
-            catch (ArgumentException ex)
-            {
-                Console.WriteLine($"Error crítico: {ex.Message}");
-                return;
+                RegistroDatos reg = new RegistroDatos(
+                    id: i,
+                    hash: (long)(new Random().NextDouble() * long.MaxValue),
+                    pesoBytes: i * 100
+                );
+                dataCore.InsertarFinal(reg);
+                Console.WriteLine($"[INSERT] Registro {i} añadido a la cadena.");
             }
 
-            // Clonar para garantizar condiciones idénticas[cite: 2, 5]
-            var copiaSeleccion = (RegistroDatos[])arregloOriginal.Clone();
-            var copiaQuickSort = (RegistroDatos[])arregloOriginal.Clone();
+            Console.WriteLine("\n--- Eliminando registros con Id 5 y Id 11 ---");
+            dataCore.EliminarPorId(5);
+            dataCore.EliminarPorId(11);
+            Console.WriteLine("Cadena reestructurada exitosamente. Sin NullReferenceException.");
 
-            Console.WriteLine("\n--- REPORTE COMPARATIVO DE ORDENAMIENTO ---");
-            Console.WriteLine($"Registros procesados: {tamaño:N0}\n");
+            // Convertir a arreglo y ordenar con QuickSort (Fase 2)[cite: 3]
+            RegistroDatos[] arreglo = dataCore.ObtenerComoArreglo();
+            Console.WriteLine($"\nRegistros en arreglo: {arreglo.Length} (esperado: 13)");
 
-            // BENCHMARK 1: Selección (Fase 1)
-            Console.WriteLine("Ejecutando SelectionSort (O(n^2))...");
-            var swSeleccion = Stopwatch.StartNew();
-            Ordenamiento.OrdenarPorSeleccion(copiaSeleccion);
-            swSeleccion.Stop();
-            long msSeleccion = swSeleccion.ElapsedMilliseconds;
+            Ordenamiento.QuickSort(arreglo, 0, arreglo.Length - 1);
 
-            // BENCHMARK 2: QuickSort (Fase 2)
-            Console.WriteLine("Ejecutando QuickSort (O(n log n))...");
-            Ordenamiento.contadorLlamadas = 0;
-            var swQuickSort = Stopwatch.StartNew();
-            Ordenamiento.QuickSort(copiaQuickSort, 0, copiaQuickSort.Length - 1);
-            swQuickSort.Stop();
-            long msQuickSort = swQuickSort.ElapsedMilliseconds;
-
-            // Resultados
-            Console.WriteLine("\n--- RESULTADOS FINALES ---");
-            Console.WriteLine($"Tiempo SelectionSort : {msSeleccion} ms");
-            Console.WriteLine($"Tiempo QuickSort     : {msQuickSort} ms");
-            Console.WriteLine($"Llamadas recursivas QS: {Ordenamiento.contadorLlamadas:N0}");
-
-            if (msQuickSort > 0)
+            Console.WriteLine("\n--- Arreglo ordenado por Id (QuickSort) ---");
+            foreach (var r in arreglo)
             {
-                long ratio = msSeleccion / msQuickSort;
-                Console.WriteLine($"Ratio de velocidad: QuickSort fue {ratio}x más rápido");
+                Console.WriteLine($"Id: {r.Id,4} | Hash: {r.HashValidacion,20} | Peso: {r.PesoBytes} bytes");
             }
         }
     }
