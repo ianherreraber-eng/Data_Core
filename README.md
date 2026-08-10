@@ -2,7 +2,6 @@
 
 **Institución:** Universidad Tecnológica de México (UNITEC)
 **Docente:** Paula Daniela Muñoz Zárate
-**Periodo Académico:** Enero - Junio 2025
 
 ## Descripción General
 DataCore Engine v4.0 es un motor de base de datos indexada en memoria dinámica desarrollado en C#. El sistema implementa una Lista Simplemente Enlazada para la gestión de memoria dinámica (Heap) y permite materializar los datos en un arreglo denso para ejecutar ordenamientos (SelectionSort y QuickSort) y búsquedas binarias de alta eficiencia (O(log n)). Todo es gestionado a través de una interfaz de línea de comandos (CLI) interactiva.
